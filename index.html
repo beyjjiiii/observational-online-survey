@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Facial Cream Observational Study</title>
+<style>
+body { font-family: Arial; background:#f4f6f8; padding:20px; }
+h1{text-align:center;}
+form{background:white;padding:20px;border-radius:10px;max-width:1200px;margin:auto;box-shadow:0 0 10px #ccc;}
+table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+th,td{border:1px solid #aaa;padding:8px;text-align:center;}
+th{background:#eee;}
+input,select,textarea{width:100%;padding:6px;}
+button{padding:10px 20px;background:#007bff;color:white;border:none;border-radius:5px;}
+button:hover{background:#0056b3;}
+</style>
+</head>
+
+<body>
+<h1>Facial Cream Observational Study</h1>
+<p><b>NOTE:</b> Please answer honestly for research accuracy.</p>
+
+<form id="survey">
+
+<h2>A. Participant Profile</h2>
+Grade Level: <input id="grade"><br><br>
+Sex:
+<select id="sex"><option>Male</option><option>Female</option><option>Other</option></select><br><br>
+Age: <input type="number" id="age"><br><br>
+Skin Type:
+<select id="skin"><option>Very Dry</option><option>Dry</option><option>Moisturized</option><option>Oily</option></select><br><br>
+
+<h3>Adverse Effects (If any)</h3>
+<textarea id="adverse" rows="4" placeholder="Describe any irritation, redness, itching, etc."></textarea>
+
+<h2>Daily Evaluation</h2>
+
+<script>
+function makeTable(id, title, labels){
+document.write(`<h3>${title}</h3><table><tr><th>Day</th><th>Rating</th></tr>`);
+for(let i=0;i<=7;i++){
+document.write(`<tr><td>Day ${i}</td><td><select id="${id+i}">`);
+labels.forEach(l=>document.write(`<option>${l}</option>`));
+document.write(`</select></td></tr>`);
+}
+document.write(`</table>`);
+}
+
+makeTable("moist","Moisturization",["1 Very Dry","2 Dry","3 Moisturized","4 Oily"]);
+makeTable("text","Texture & Smoothness",["1 Rough","2 Slightly Rough","3 Smooth","4 Very Smooth"]);
+makeTable("elas","Elasticity",["1 Very Low","2 Low","3 Moderate","4 High"]);
+makeTable("acne","Acne Reduction",["1 None","2 Slight","3 Good","4 Clear"]);
+makeTable("frag","Fragrance",["1 No Scent","2 Unpleasant","3 Acceptable","4 Pleasant"]);
+</script>
+
+<button type="submit">Submit</button>
+<button type="button" onclick="exportData()">Export CSV</button>
+
+</form>
+
+<script>
+document.getElementById("survey").onsubmit=function(e){
+e.preventDefault();
+
+let data={
+grade:grade.value, sex:sex.value, age:age.value, skin:skin.value, adverse:adverse.value
+};
+
+["moist","text","elas","acne","frag"].forEach(type=>{
+for(let i=0;i<=7;i++){
+data[type+i]=document.getElementById(type+i).value;
+}
+});
+
+let all=JSON.parse(localStorage.getItem("data"))||[];
+all.push(data);
+localStorage.setItem("data",JSON.stringify(all));
+alert("Response recorded!");
+this.reset();
+}
+
+function exportData(){
+let d=JSON.parse(localStorage.getItem("data"));
+if(!d||d.length==0){alert("No data");return;}
+let csv=Object.keys(d[0]).join(",")+"\n";
+d.forEach(r=>csv+=Object.values(r).join(",")+"\n");
+let a=document.createElement("a");
+a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+a.download="survey_results.csv";
+a.click();
+}
+</script>
+
+</body>
+</html>
